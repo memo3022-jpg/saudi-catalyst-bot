@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بوت محفزات السعودي</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c30;--card2:#18233c;--txt:#eef2f8;--mut:#9fb0c7;--grn:#22c55e;--red:#ef4444;--amb:#f59e0b;--acc:#7c5cff;--line:#24314f}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+  header{padding:18px 16px 8px;max-width:1100px;margin:auto}
+  h1{margin:0;font-size:26px} .sub{color:var(--mut);margin-top:4px;font-size:14px}
+  main{max-width:1100px;margin:auto;padding:10px 16px 30px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .stat .k{color:var(--mut);font-size:12px}.stat .v{font-size:20px;font-weight:700;margin-top:4px}
+  .up{color:var(--grn)}.dn{color:var(--red)}
+  h2{font-size:18px;margin:22px 0 10px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
+  button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  input,select{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+  .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .title{font-weight:700;font-size:16px;line-height:1.6}
+  .meta{color:var(--mut);font-size:12px;margin-top:2px}
+  .badge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+  .b-pos{background:rgba(34,197,94,.15);color:var(--grn);border:1px solid var(--grn)}
+  .b-neg{background:rgba(239,68,68,.15);color:var(--red);border:1px solid var(--red)}
+  .b-neu{background:rgba(245,158,11,.15);color:var(--amb);border:1px solid var(--amb)}
+  .score{font-size:22px;font-weight:800}
+  .reason{color:var(--mut);font-size:14px;line-height:1.7;margin-top:6px}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+  .kv div{background:var(--card2);border-radius:10px;padding:8px}
+  .kv .k{color:var(--mut);font-size:11px}.kv .v{font-weight:700;margin-top:2px}
+  a{color:#a78bfa}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{padding:9px 10px;text-align:right;font-size:14px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-size:12px}
+  footer{text-align:center;color:var(--mut);padding:24px 16px;font-size:14px;line-height:2}
+  .sig{color:var(--txt);font-weight:700}
+  .warn{color:var(--amb);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>بوت محفزات السعودي 🇸🇦</h1>
+  <div class="sub">تحت التجربة — يرصد أخبار وإعلانات الشركات السعودية كل 5 دقائق وقت الجلسة ويقيّمها بدرجة من 100. الخبر ينبهك للشركة، وقرار الدخول بمؤشرك.</div>
+  <div class="sub" id="updated">جارٍ التحميل…</div>
+</header>
+<main>
+  <div class="grid" id="usage"></div>
+  <h2>نبض تاسي</h2>
+  <div class="grid" id="pulse"></div>
+
+  <h2>أخبار الشركات المحفّزة</h2>
+  <div class="filters">
+    <button data-f="all" class="on">الكل</button>
+    <button data-f="إيجابي">إيجابي فقط</button>
+    <button data-f="سلبي">سلبي فقط</button>
+    <button data-f="محايد">محايد</button>
+    <button data-f="60">درجة 60+</button>
+    <input id="q" placeholder="ابحث عن شركة أو خبر…" style="flex:1;min-width:160px">
+    <button id="refresh">تحديث الآن</button>
+  </div>
+  <div id="news"></div>
+
+  <h2>أعلى سيولة</h2>
+  <div id="topLiq"></div>
+  <h2>أقوى صعود بسيولة</h2>
+  <div id="surges"></div>
+  <h2>قرب النسبة اليومية ±9%</h2>
+  <div id="near"></div>
+
+  <h2>المحفظة الورقية (100,000 ريال)</h2>
+  <div class="grid" id="paperStats"></div>
+  <div class="card">
+    <div class="row">
+      <select id="buySymbol" style="flex:2;min-width:180px"></select>
+      <input id="buyQty" type="number" min="1" value="100" style="width:110px" aria-label="الكمية">
+      <button id="buyBtn">شراء ورقي</button>
+      <button id="resetPaper">تصفير المحفظة</button>
+    </div>
+    <div id="positions" style="margin-top:12px"></div>
+    <div id="trades" class="meta" style="margin-top:10px;line-height:1.9"></div>
+  </div>
+</main>
+<footer>
+  <div>التداول ورقي للتجربة فقط — ليست توصية شراء أو بيع. الشرعية: غير مؤكدة.</div>
+  <div class="sig">تمت برمجة وتطوير الموقع بواسطة احمد 💜</div>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (n, d) => n==null||isNaN(n) ? '—' : Number(n).toLocaleString('ar-SA',{maximumFractionDigits:(d==null?2:d),minimumFractionDigits:0});
+const pct = n => n==null ? '—' : (n>0?'+':'') + fmt(n) + '%';
+const cls = n => n==null ? '' : (n>0?'up':(n<0?'dn':''));
+let DATA = null, FILTER = 'all';
+function deviceId(){
+  let id = localStorage.getItem('sc_device');
+  if(!id){ id = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('sc_device', id); }
+  return id;
+}
+async function load(){
+  const r = await fetch('/api/dashboard');
+  DATA = await r.json();
+  render();
+}
+function stat(k,v,c){ return '<div class="stat"><div class="k">'+k+'</div><div class="v '+(c||'')+'">'+v+'</div></div>'; }
+function render(){
+  const d = DATA; if(!d) return;
+  $('updated').textContent = 'آخر تحديث: ' + (d.lastRefresh ? new Date(d.lastRefresh).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'}) : '—') +
+    ' بتوقيت الرياض — ' + (d.inSession ? 'الجلسة مفتوحة، المسح كل 5 دقائق' : 'خارج الجلسة');
+  const u = d.usage || {};
+  $('usage').innerHTML =
+    stat('مرات الدخول', fmt(u.totalOpens,0)) + stat('عدد المستخدمين', fmt(u.users,0)) +
+    stat('دخول اليوم', fmt(u.todayOpens,0)) + stat('مستخدمو اليوم', fmt(u.todayUsers,0));
+  const m = d.market || {};
+  $('pulse').innerHTML =
+    stat('تاسي', fmt(m.tasi)) +
+    stat('تغير تاسي', pct(m.tasiChangePct), cls(m.tasiChangePct)) +
+    stat('شركات صاعدة', fmt(m.advancers,0), 'up') +
+    stat('شركات هابطة', fmt(m.decliners,0), 'dn') +
+    stat('سيولة السوق (مليون)', fmt(m.totalLiquidityMn,0));
+  renderNews(); renderTable('topLiq', m.topLiquidity); renderTable('surges', m.surges); renderTable('near', m.nearLimit);
+  const prices = d.prices || {};
+  $('buySymbol').innerHTML = Object.keys(prices).sort().map(s =>
+    '<option value="'+s+'">'+prices[s].company+' ('+s+') — '+fmt(prices[s].price)+' ريال</option>').join('');
+  renderPaper();
+}
+function badge(s){
+  if(s==='إيجابي') return '<span class="badge b-pos">▲ إيجابي على السهم</span>';
+  if(s==='سلبي') return '<span class="badge b-neg">▼ سلبي على السهم</span>';
+  return '<span class="badge b-neu">محايد</span>';
+}
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderNews(){
+  const q = $('q').value.trim();
+  const list = (DATA.news || []).filter(n => {
+    if(FILTER==='60' && n.score < 60) return false;
+    if(['إيجابي','سلبي','محايد'].includes(FILTER) && n.sentiment !== FILTER) return false;
+    if(q && !(n.title.includes(q) || (n.company||'').includes(q) || (n.symbol||'').includes(q))) return false;
+    return true;
+  });
+  $('news').innerHTML = list.length ? list.map(n =>
+    '<article class="card"><div class="row"><div style="flex:1;min-width:240px">' +
+    '<div class="title">'+(n.company ? n.company+' ('+n.symbol+') — ' : '')+escapeHtml(n.title)+'</div>' +
+    '<div class="meta">'+n.type+' • '+new Date(n.publishedAt).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+' • '+escapeHtml(n.source||'')+' • <a href="'+n.link+'" target="_blank" rel="noopener">المصدر</a> • الشرعية: غير مؤكدة</div></div>' +
+    '<div style="text-align:center">'+badge(n.sentiment)+'<div class="score">'+n.score+'<span style="font-size:12px;color:var(--mut)">/100</span></div></div></div>' +
+    '<div class="reason">'+escapeHtml(n.reason)+(n.exhausted ? ' <span class="warn">⚠ منتهي صعوده اليوم (قرب النسبة)</span>' : '')+'</div>' +
+    (n.summary ? '<div class="reason">'+escapeHtml(n.summary)+'</div>' : '') +
+    '<div class="kv">' +
+    '<div><div class="k">السعر</div><div class="v">'+fmt(n.price)+' ريال</div></div>' +
+    '<div><div class="k">التغير اليومي</div><div class="v '+cls(n.changePct)+'">'+pct(n.changePct)+'</div></div>' +
+    '<div><div class="k">السيولة (مليون)</div><div class="v">'+fmt(n.liquidityMn)+'</div></div>' +
+    '<div><div class="k">الحجم</div><div class="v">'+fmt(n.volume,0)+'</div></div>' +
+    '<div><div class="k">متوسط حجم 20 يومًا</div><div class="v">'+fmt(n.avgVolume20,0)+'</div></div>' +
+    '<div><div class="k">RSI</div><div class="v">'+fmt(n.rsi,1)+'</div></div>' +
+    '<div><div class="k">توزيع الأرباح</div><div class="v">'+(n.dividendPct!=null?fmt(n.dividendPct)+'%':'—')+'</div></div>' +
+    '<div><div class="k">الخسائر المتراكمة</div><div class="v '+(n.lossesPct!=null?'dn':'')+'">'+(n.lossesPct!=null?fmt(n.lossesPct)+'% من رأس المال':'غير مذكورة بالخبر')+'</div></div>' +
+    '<div><div class="k">الدعم / المقاومة</div><div class="v">'+fmt(n.support)+' / '+fmt(n.resistance)+'</div></div>' +
+    '<div><div class="k">وقف / هدفان (مساعدة)</div><div class="v">'+fmt(n.stopLoss)+' / '+fmt(n.target1)+' / '+fmt(n.target2)+'</div></div>' +
+    '</div></article>').join('')
+    : '<div class="card">لا توجد أخبار مطابقة حاليًا.</div>';
+}
+function renderTable(id, rows){
+  rows = rows || [];
+  $(id).innerHTML = rows.length
+    ? '<table><tr><th>الشركة</th><th>السعر</th><th>التغير</th><th>السيولة (مليون)</th><th>الحجم</th></tr>' +
+      rows.map(r => '<tr><td>'+r.company+' ('+r.symbol+')</td><td>'+fmt(r.price)+'</td><td class="'+cls(r.changePct)+'">'+pct(r.changePct)+'</td><td>'+fmt(r.liquidityMn)+'</td><td>'+fmt(r.volume,0)+'</td></tr>').join('') + '</table>'
+    : '<div class="card">لا بيانات بعد.</div>';
+}
+function paper(){
+  try { return JSON.parse(localStorage.getItem('sc_paper')) || {cash:100000, positions:{}, trades:[]}; }
+  catch(e){ return {cash:100000, positions:{}, trades:[]}; }
+}
+function savePaper(p){ localStorage.setItem('sc_paper', JSON.stringify(p)); }
+function renderPaper(){
+  const p = paper(), prices = (DATA && DATA.prices) || {};
+  let posValue = 0;
+  const rows = Object.keys(p.positions).map(s => {
+    const pos = p.positions[s], cur = prices[s] ? prices[s].price : pos.avg;
+    posValue += cur * pos.qty;
+    const pl = (cur - pos.avg) * pos.qty;
+    return '<tr><td>'+pos.company+' ('+s+')</td><td>'+fmt(pos.qty,0)+'</td><td>'+fmt(pos.avg)+'</td><td>'+fmt(cur)+'</td>' +
+      '<td class="'+cls(pl)+'">'+fmt(pl,0)+' ريال</td><td><button onclick="sellPaper(\''+s+'\')">بيع الكل</button></td></tr>';
+  }).join('');
+  const total = p.cash + posValue;
+  $('paperStats').innerHTML =
+    stat('إجمالي المحفظة', fmt(total,0)+' ريال') +
+    stat('الكاش', fmt(p.cash,0)+' ريال') +
+    stat('قيمة المراكز', fmt(posValue,0)+' ريال') +
+    stat('الربح/الخسارة', fmt(total-100000,0)+' ريال', cls(total-100000));
+  $('positions').innerHTML = rows
+    ? '<table><tr><th>الشركة</th><th>الكمية</th><th>متوسط الشراء</th><th>السعر الآن</th><th>الربح/الخسارة</th><th></th></tr>'+rows+'</table>'
+    : '<div class="meta">لا مراكز مفتوحة بعد.</div>';
+  $('trades').innerHTML = p.trades.slice(-8).reverse().map(t =>
+    (t.side==='buy'?'شراء':'بيع')+' '+t.company+' ('+t.symbol+') × '+fmt(t.qty,0)+' بسعر '+fmt(t.price)+' — '+new Date(t.at).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})).join('<br>');
+}
+window.sellPaper = function(symbol){
+  const p = paper(), prices = DATA.prices || {};
+  const pos = p.positions[symbol]; if(!pos) return;
+  const price = prices[symbol] ? prices[symbol].price : pos.avg;
+  p.cash += price * pos.qty;
+  p.trades.push({side:'sell', symbol:symbol, company:pos.company, qty:pos.qty, price:price, at:Date.now()});
+  delete p.positions[symbol];
+  savePaper(p); renderPaper();
+};
+$('buyBtn').onclick = () => {
+  const symbol = $('buySymbol').value, qty = parseInt($('buyQty').value, 10);
+  const info = DATA.prices[symbol];
+  if(!info || !qty || qty < 1) return alert('اختر شركة وكمية صحيحة');
+  const cost = info.price * qty, p = paper();
+  if(cost > p.cash) return alert('الكاش لا يكفي: تحتاج ' + fmt(cost,0) + ' ريال');
+  p.cash -= cost;
+  const pos = p.positions[symbol] || {company:info.company, qty:0, avg:0};
+  pos.avg = (pos.avg * pos.qty + cost) / (pos.qty + qty);
+  pos.qty += qty; pos.company = info.company;
+  p.positions[symbol] = pos;
+  p.trades.push({side:'buy', symbol:symbol, company:info.company, qty:qty, price:info.price, at:Date.now()});
+  savePaper(p); renderPaper();
+};
+$('resetPaper').onclick = () => { if(confirm('تصفير المحفظة الورقية إلى 100,000 ريال؟')){ savePaper({cash:100000,positions:{},trades:[]}); renderPaper(); } };
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+  FILTER = b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b));
+  renderNews();
+});
+$('q').oninput = renderNews;
+$('refresh').onclick = async () => {
+  $('refresh').textContent = 'جارٍ التحديث…';
+  const r = await fetch('/api/refresh', {method:'POST'});
+  if(r.ok){ DATA = await r.json(); render(); } else { alert('انتظر دقيقة بين كل تحديث يدوي'); }
+  $('refresh').textContent = 'تحديث الآن';
+};
+fetch('/api/visit', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({deviceId:deviceId()})})
+  .then(r => r.json()).then(j => { if(DATA){ DATA.usage = j.usage; render(); } }).catch(()=>{});
+load().catch(() => { $('updated').textContent = 'تعذر التحميل، حدّث الصفحة.'; });
+setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>
