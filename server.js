@@ -71,11 +71,15 @@ function norm(s) {
     .trim();
 }
 function stripHtml(s) {
-  return String(s || '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ').trim();
+  let out = String(s || '');
+  for (let i = 0; i < 3; i++) {
+    out = out
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
+      .replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(Number(n)))
+      .replace(/<[^>]*>/g, ' ');
+  }
+  return out.replace(/\s+/g, ' ').trim();
 }
 function decodeEntities(s) {
   return stripHtml(String(s || '').replace(/<!\[CDATA\[|\]\]>/g, ''));
